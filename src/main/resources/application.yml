@@ -1,0 +1,34 @@
+spring:
+  application:
+    name: FileTransfer
+
+  servlet:
+    multipart:
+      max-file-size: 100GB
+      max-request-size: 100GB
+      enabled: true
+
+server:
+  port: 8080
+  address: 0.0.0.0
+  servlet:
+    context-path: /
+  tomcat:
+    max-http-post-size: 10737418240  # 10GB in bytes
+    max-connections: 200
+    threads:
+      max: 200
+      min-spare: 10
+    connection-timeout: 120000
+
+logging:
+  level:
+    root: INFO
+    org.example: DEBUG
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} - %msg%n"
+    file: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+  file:
+    name: logs/filetransfer.log
+    max-size: 10MB
+    max-history: 30

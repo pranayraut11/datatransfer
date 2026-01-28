@@ -1,0 +1,1096 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LAN File Transfer</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .container {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 900px;
+            width: 100%;
+            padding: 30px;
+            animation: fadeIn 0.3s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            border-bottom: 2px solid #f0f0f0;
+            padding-bottom: 20px;
+        }
+
+        .header h1 {
+            color: #333;
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .section {
+            margin-bottom: 30px;
+            padding: 20px;
+            background: #f9f9f9;
+            border-radius: 8px;
+        }
+
+        .section-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .section-title::before {
+            content: '';
+            width: 4px;
+            height: 20px;
+            background: #667eea;
+            border-radius: 2px;
+        }
+
+        .network-info {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .info-item {
+            background: white;
+            padding: 12px;
+            border-radius: 6px;
+            border-left: 3px solid #667eea;
+        }
+
+        .info-item label {
+            display: block;
+            font-size: 12px;
+            color: #999;
+            margin-bottom: 4px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .info-item .value {
+            font-size: 14px;
+            color: #333;
+            font-weight: 500;
+            word-break: break-all;
+        }
+
+        .url-display {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: white;
+            padding: 12px;
+            border-radius: 6px;
+            border: 1px solid #e0e0e0;
+        }
+
+        .url-display input {
+            flex: 1;
+            border: none;
+            background: transparent;
+            font-size: 13px;
+            color: #333;
+            font-family: 'Courier New', monospace;
+        }
+
+        .url-display input:focus {
+            outline: none;
+        }
+
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #e0e0e0;
+            color: #333;
+        }
+
+        .btn-secondary:hover {
+            background: #d0d0d0;
+        }
+
+        .btn-danger {
+            background: #ff6b6b;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #ee5a52;
+            transform: translateY(-2px);
+        }
+
+        .btn-small {
+            padding: 6px 12px;
+            font-size: 12px;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+            flex-wrap: wrap;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 600;
+            margin-top: 5px;
+        }
+
+        .status-badge.success {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-badge.error {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .status-badge.pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .upload-area {
+            border: 2px dashed #667eea;
+            border-radius: 8px;
+            padding: 40px;
+            text-align: center;
+            transition: all 0.2s ease;
+            cursor: pointer;
+            background: #f5f7ff;
+        }
+
+        .upload-area:hover {
+            border-color: #764ba2;
+            background: #f0f4ff;
+        }
+
+        .upload-area.drag-over {
+            border-color: #764ba2;
+            background: #e8ecff;
+            transform: scale(1.02);
+        }
+
+        .upload-area-icon {
+            font-size: 48px;
+            margin-bottom: 12px;
+        }
+
+        .upload-area p {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 5px;
+        }
+
+        .upload-area .small {
+            color: #999;
+            font-size: 12px;
+        }
+
+        input[type="file"] {
+            display: none;
+        }
+
+        .upload-inputs {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+            justify-content: center;
+        }
+
+        .progress-container {
+            margin-top: 15px;
+            display: none;
+        }
+
+        .progress-item {
+            margin-bottom: 12px;
+            background: white;
+            padding: 12px;
+            border-radius: 6px;
+        }
+
+        .progress-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            margin-bottom: 6px;
+            color: #666;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background: #e0e0e0;
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .files-list {
+            margin-top: 20px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .files-list.empty {
+            text-align: center;
+            padding: 40px 20px;
+            color: #999;
+        }
+
+        .file-item {
+            background: white;
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-left: 3px solid #667eea;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .file-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .file-name {
+            font-size: 14px;
+            color: #333;
+            font-weight: 500;
+            word-break: break-all;
+            margin-bottom: 4px;
+        }
+
+        .file-size {
+            font-size: 12px;
+            color: #999;
+        }
+
+        .file-actions {
+            display: flex;
+            gap: 8px;
+            margin-left: 10px;
+        }
+
+        .status-indicator {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+        }
+
+        .status-indicator.uploading {
+            background: #fff3cd;
+            color: #856404;
+            animation: pulse 1s infinite;
+        }
+
+        .status-indicator.success {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-indicator.error {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0.5;
+            }
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            max-width: 400px;
+            width: 90%;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        .modal-content h2 {
+            margin-bottom: 20px;
+            color: #333;
+        }
+
+        .modal-content input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #e0e0e0;
+            border-radius: 6px;
+            margin-bottom: 15px;
+            font-size: 14px;
+        }
+
+        .modal-content input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 2px rgba(102, 126, 234, 0.1);
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .modal-actions button {
+            flex: 1;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: white;
+            padding: 16px 20px;
+            border-radius: 8px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+            animation: slideUp 0.3s ease;
+            z-index: 2000;
+            border-left: 4px solid #667eea;
+        }
+
+        @keyframes slideUp {
+            from {
+                transform: translateY(100px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .toast.success {
+            border-left-color: #28a745;
+        }
+
+        .toast.error {
+            border-left-color: #ff6b6b;
+        }
+
+        .toast.info {
+            border-left-color: #667eea;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 20px;
+            }
+
+            .header h1 {
+                font-size: 24px;
+            }
+
+            .network-info {
+                grid-template-columns: 1fr;
+            }
+
+            .upload-area {
+                padding: 30px 20px;
+            }
+
+            .file-item {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .file-actions {
+                margin-left: 0;
+                margin-top: 10px;
+                width: 100%;
+            }
+
+            .file-actions button {
+                flex: 1;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🚀 LAN File Transfer</h1>
+            <p>Simple, fast, and secure file sharing on your local network</p>
+        </div>
+
+        <!-- Network Configuration Section -->
+        <div class="section">
+            <div class="section-title">Network Configuration</div>
+
+            <div class="network-info">
+                <div class="info-item">
+                    <label>Local IP Address</label>
+                    <div class="value" id="localIP">Detecting...</div>
+                </div>
+                <div class="info-item">
+                    <label>Hostname</label>
+                    <div class="value" id="hostname">Detecting...</div>
+                </div>
+            </div>
+
+            <div style="margin-bottom: 15px;">
+                <label style="display: block; font-size: 12px; color: #999; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px;">Access URL</label>
+                <div class="url-display">
+                    <input type="text" id="accessUrl" readonly value="Detecting...">
+                    <button class="btn btn-primary btn-small" onclick="copyToClipboard()">Copy</button>
+                </div>
+            </div>
+
+            <div class="btn-group">
+                <button class="btn btn-primary" onclick="loadNetworkInfo()">🔄 Refresh Network Info</button>
+                <button class="btn btn-secondary" onclick="openTestConnectionModal()">🔗 Test Connection</button>
+            </div>
+            <div id="connectionStatus"></div>
+        </div>
+
+        <!-- Upload Section -->
+        <div class="section">
+            <div class="section-title">Upload Files</div>
+
+            <div class="upload-area" id="dropZone" ondrop="handleDrop(event)" ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)">
+                <div class="upload-area-icon">📁</div>
+                <p>Drag and drop files or folders here</p>
+                <p class="small">or click to select</p>
+            </div>
+
+            <div class="upload-inputs">
+                <button class="btn btn-primary" onclick="document.getElementById('fileInput').click()">📄 Select Files</button>
+                <button class="btn btn-primary" onclick="document.getElementById('folderInput').click()">📂 Select Folder</button>
+            </div>
+
+            <input type="file" id="fileInput" multiple onchange="handleFileSelect(event)">
+            <input type="file" id="folderInput" webkitdirectory multiple onchange="handleFolderSelect(event)">
+
+            <div class="progress-container" id="progressContainer">
+                <div id="progressList"></div>
+            </div>
+        </div>
+
+        <!-- Files List Section -->
+        <div class="section">
+            <div class="section-title">Uploaded Files</div>
+
+            <div class="files-list empty" id="filesList">
+                <p>No files uploaded yet</p>
+                <p style="font-size: 12px; margin-top: 10px;">Upload files above to see them here</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Test Connection Modal -->
+    <div class="modal" id="testConnectionModal">
+        <div class="modal-content">
+            <h2>Test Connection</h2>
+            <input type="text" id="testHost" placeholder="Host (e.g., 192.168.1.10)" value="">
+            <input type="number" id="testPort" placeholder="Port (default: 8080)" value="8080">
+            <div class="modal-actions">
+                <button class="btn btn-secondary" onclick="closeTestConnectionModal()">Cancel</button>
+                <button class="btn btn-primary" onclick="testConnection()">Test</button>
+            </div>
+            <div id="testResult" style="margin-top: 15px;"></div>
+        </div>
+    </div>
+
+    <script>
+        // Dynamically detect the API base URL from the current page location
+        // This allows the frontend to work whether accessed via localhost, IP address, or hostname
+        const API_BASE = window.location.protocol + '//' + window.location.host + '/api';
+        const DEFAULT_PORT = 8080;
+
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', () => {
+            loadNetworkInfo();
+            loadFiles();
+            document.getElementById('dropZone').addEventListener('click', () => document.getElementById('fileInput').click());
+
+            // Auto-refresh network info every 30 seconds
+            setInterval(loadNetworkInfo, 30000);
+        });
+
+        // ==================== Network Functions ====================
+
+        function loadNetworkInfo() {
+            fetch(`${API_BASE}/network-info`)
+                .then(res => res.json())
+                .then(data => {
+                    document.getElementById('localIP').textContent = data.localIp;
+                    document.getElementById('hostname').textContent = data.hostname;
+                    document.getElementById('accessUrl').value = data.accessUrl;
+                    document.getElementById('testHost').value = data.localIp;
+                    showToast(`Connected to ${data.hostname}`, 'info');
+                })
+                .catch(err => {
+                    console.error('Error loading network info:', err);
+                    showToast('Failed to load network information', 'error');
+                });
+        }
+
+        function copyToClipboard() {
+            const url = document.getElementById('accessUrl');
+            url.select();
+            document.execCommand('copy');
+            showToast('URL copied to clipboard!', 'success');
+        }
+
+        function openTestConnectionModal() {
+            document.getElementById('testConnectionModal').classList.add('active');
+        }
+
+        function closeTestConnectionModal() {
+            document.getElementById('testConnectionModal').classList.remove('active');
+            document.getElementById('testResult').innerHTML = '';
+        }
+
+        function testConnection() {
+            const host = document.getElementById('testHost').value;
+            const port = parseInt(document.getElementById('testPort').value) || DEFAULT_PORT;
+
+            if (!host) {
+                showToast('Please enter a host address', 'error');
+                return;
+            }
+
+            const testBtn = event.target;
+            testBtn.disabled = true;
+            testBtn.textContent = 'Testing...';
+
+            fetch(`${API_BASE}/test-connection`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ host, port })
+            })
+                .then(res => res.json())
+                .then(data => {
+                    const resultDiv = document.getElementById('testResult');
+                    if (data.connected) {
+                        resultDiv.innerHTML = `<div class="status-badge success">✓ Connection successful to ${host}:${port}</div>`;
+                        showToast('Connection test passed!', 'success');
+                    } else {
+                        resultDiv.innerHTML = `<div class="status-badge error">✗ Connection failed to ${host}:${port}</div>`;
+                        showToast('Connection test failed', 'error');
+                    }
+                })
+                .catch(err => {
+                    console.error('Error testing connection:', err);
+                    document.getElementById('testResult').innerHTML = `<div class="status-badge error">✗ Error: ${err.message}</div>`;
+                    showToast('Connection test error', 'error');
+                })
+                .finally(() => {
+                    testBtn.disabled = false;
+                    testBtn.textContent = 'Test';
+                });
+        }
+
+        // ==================== File Upload Functions ====================
+
+        function handleDragOver(event) {
+            event.preventDefault();
+            event.stopPropagation();
+            document.getElementById('dropZone').classList.add('drag-over');
+        }
+
+        function handleDragLeave(event) {
+            event.preventDefault();
+            event.stopPropagation();
+            document.getElementById('dropZone').classList.remove('drag-over');
+        }
+
+        function handleDrop(event) {
+            event.preventDefault();
+            event.stopPropagation();
+            document.getElementById('dropZone').classList.remove('drag-over');
+
+            const items = event.dataTransfer.items;
+            const files = [];
+
+            if (items) {
+                for (let i = 0; i < items.length; i++) {
+                    if (items[i].kind === 'file') {
+                        const entry = items[i].webkitGetAsEntry();
+                        if (entry) {
+                            traverseFileTree(entry, files);
+                        }
+                    }
+                }
+            }
+
+            setTimeout(() => {
+                if (files.length > 0) {
+                    uploadFiles(files);
+                }
+            }, 100);
+        }
+
+        function traverseFileTree(entry, files, path = '') {
+            if (entry.isFile) {
+                entry.file(file => {
+                    const fileWithPath = new File([file], path + file.name, { type: file.type });
+                    files.push(fileWithPath);
+                });
+            } else if (entry.isDirectory) {
+                const dirReader = entry.createReader();
+                dirReader.readEntries(entries => {
+                    for (let i = 0; i < entries.length; i++) {
+                        traverseFileTree(entries[i], files, path + entry.name + '/');
+                    }
+                });
+            }
+        }
+
+        function handleFileSelect(event) {
+            const files = Array.from(event.target.files);
+            uploadFiles(files);
+            event.target.value = '';
+        }
+
+        function handleFolderSelect(event) {
+            const files = Array.from(event.target.files);
+            uploadFiles(files);
+            event.target.value = '';
+        }
+
+        function uploadFiles(files) {
+            if (files.length === 0) return;
+
+            const progressContainer = document.getElementById('progressContainer');
+            const progressList = document.getElementById('progressList');
+            progressContainer.style.display = 'block';
+            progressList.innerHTML = '';
+
+            // Calculate total size
+            let totalSize = 0;
+            files.forEach(file => {
+                totalSize += file.size;
+            });
+
+            // Add overall progress header
+            const overallProgressDiv = document.createElement('div');
+            overallProgressDiv.id = 'overall-progress';
+            overallProgressDiv.style.marginBottom = '20px';
+            overallProgressDiv.style.padding = '15px';
+            overallProgressDiv.style.backgroundColor = '#f5f5f5';
+            overallProgressDiv.style.borderRadius = '5px';
+            overallProgressDiv.innerHTML = `
+                <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+                    <div>
+                        <strong>Overall Progress</strong>
+                    </div>
+                    <div>
+                        <span id="overall-percent" style="font-weight: bold;">0</span>% |
+                        <span id="uploaded-size">0 B</span> / <span id="total-size">${formatFileSize(totalSize)}</span>
+                    </div>
+                </div>
+                <div class="progress-bar" style="height: 8px; background: #e0e0e0; border-radius: 4px; overflow: hidden;">
+                    <div id="overall-fill" class="progress-fill" style="width: 0%; height: 100%;"></div>
+                </div>
+            `;
+            progressList.appendChild(overallProgressDiv);
+
+            const formData = new FormData();
+            const uploadItems = [];
+            const paths = [];
+            let uploadedSize = 0;
+
+            files.forEach((file, index) => {
+                formData.append('files', file);
+                const filePath = file.webkitRelativePath || file.name;
+                paths.push(filePath);
+                formData.append('paths', filePath);
+
+                const progressItem = document.createElement('div');
+                progressItem.className = 'progress-item';
+                progressItem.id = `progress-${index}`;
+                progressItem.innerHTML = `
+                    <div class="progress-label">
+                        <div style="display: flex; justify-content: space-between; align-items: center; width: 100%; margin-bottom: 8px;">
+                            <span style="flex: 1; word-break: break-all;">${filePath}</span>
+                            <span style="margin-left: 10px; white-space: nowrap;">
+                                <span class="file-progress-percent">0</span>% |
+                                <span class="file-uploaded-size">0 B</span> / <span class="file-total-size">${formatFileSize(file.size)}</span>
+                            </span>
+                        </div>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 0%"></div>
+                    </div>
+                `;
+                progressList.appendChild(progressItem);
+
+                uploadItems.push({
+                    file,
+                    element: progressItem,
+                    xhr: new XMLHttpRequest()
+                });
+            });
+
+            // Track upload progress
+            uploadItems.forEach((item, index) => {
+                item.xhr.upload.addEventListener('progress', (e) => {
+                    if (e.lengthComputable) {
+                        const filePercent = Math.round((e.loaded / e.total) * 100);
+                        const fileUploadedSize = e.loaded;
+
+                        item.element.querySelector('.progress-fill').style.width = filePercent + '%';
+                        item.element.querySelector('.file-progress-percent').textContent = filePercent;
+                        item.element.querySelector('.file-uploaded-size').textContent = formatFileSize(fileUploadedSize);
+
+                        // Calculate overall progress
+                        let totalUploaded = 0;
+                        uploadItems.forEach((u, i) => {
+                            if (i < index) {
+                                totalUploaded += u.file.size; // Completed files
+                            } else if (i === index) {
+                                totalUploaded += fileUploadedSize; // Current file progress
+                            }
+                        });
+
+                        const overallPercent = Math.round((totalUploaded / totalSize) * 100);
+                        document.getElementById('overall-percent').textContent = overallPercent;
+                        document.getElementById('uploaded-size').textContent = formatFileSize(totalUploaded);
+                        document.getElementById('overall-fill').style.width = overallPercent + '%';
+                    }
+                });
+
+                item.xhr.addEventListener('load', () => {
+                    if (item.xhr.status === 200 || item.xhr.status === 207) {
+                        item.element.querySelector('.progress-fill').style.width = '100%';
+                        item.element.querySelector('.file-progress-percent').textContent = '100';
+                        item.element.querySelector('.file-uploaded-size').textContent = formatFileSize(item.file.size);
+                    }
+                });
+            });
+
+            fetch(`${API_BASE}/upload`, {
+                method: 'POST',
+                body: formData
+            })
+                .then(res => res.json())
+                .then(data => {
+                    if (data.errors && data.errors.length > 0) {
+                        data.errors.forEach(err => showToast(err, 'error'));
+                    }
+                    if (data.totalUploaded > 0) {
+                        showToast(`${data.totalUploaded} file(s) uploaded successfully!`, 'success');
+                        loadFiles();
+                    }
+                    setTimeout(() => {
+                        progressContainer.style.display = 'none';
+                    }, 2000);
+                })
+                .catch(err => {
+                    console.error('Upload error:', err);
+                    showToast('Upload failed: ' + err.message, 'error');
+                    progressContainer.style.display = 'none';
+                });
+        }
+
+        // Helper function to format file sizes
+        function formatFileSize(bytes) {
+            if (bytes === 0) return '0 B';
+            const k = 1024;
+            const sizes = ['B', 'KB', 'MB', 'GB', 'TB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return (bytes / Math.pow(k, i)).toFixed(2) + ' ' + sizes[i];
+        }
+
+        // ==================== Files Management Functions ====================
+
+        function loadFiles() {
+            fetch(`${API_BASE}/files`)
+                .then(res => res.json())
+                .then(data => {
+                    displayFiles(data.files);
+                })
+                .catch(err => {
+                    console.error('Error loading files:', err);
+                });
+        }
+
+        function displayFiles(files) {
+            const filesList = document.getElementById('filesList');
+
+            if (!files || files.length === 0) {
+                filesList.innerHTML = `
+                    <p>No files uploaded yet</p>
+                    <p style="font-size: 12px; margin-top: 10px;">Upload files above to see them here</p>
+                `;
+                filesList.className = 'files-list empty';
+                return;
+            }
+
+            filesList.className = 'files-list';
+            filesList.innerHTML = '';
+
+            files.forEach((file, index) => {
+                const fileItem = document.createElement('div');
+                fileItem.className = 'file-item';
+
+                if (file.type === 'folder') {
+                    // Folder item with expand button
+                    const folderId = 'folder-' + index;
+                    fileItem.innerHTML = `
+                        <div class="file-info">
+                            <div style="display: flex; align-items: center; gap: 10px; cursor: pointer;" onclick="toggleFolder('${folderId}', '${encodeURIComponent(file.path)}')">
+                                <span id="${folderId}-toggle" style="font-size: 18px;">▶</span>
+                                <span style="font-weight: bold;">📁 ${file.name}</span>
+                                <span style="font-size: 12px; color: #999;">(${file.fileCount} files)</span>
+                            </div>
+                            <div id="${folderId}-contents" class="folder-contents" style="display: none; margin-left: 30px; margin-top: 10px;"></div>
+                        </div>
+                        <div class="file-actions">
+                            <button class="btn btn-primary btn-small" onclick="downloadFolder('${encodeURIComponent(file.path)}')">⬇ Download Folder</button>
+                            <button class="btn btn-danger btn-small" onclick="deleteFile('${encodeURIComponent(file.path)}')">🗑 Delete</button>
+                        </div>
+                    `;
+                } else {
+                    // File item
+                    fileItem.innerHTML = `
+                        <div class="file-info">
+                            <div class="file-name">📄 ${file.name}</div>
+                            <div class="file-size">${file.formattedSize}</div>
+                        </div>
+                        <div class="file-actions">
+                            <button class="btn btn-primary btn-small" onclick="downloadFile('${encodeURIComponent(file.path)}')">⬇ Download</button>
+                            <button class="btn btn-danger btn-small" onclick="deleteFile('${encodeURIComponent(file.path)}')">🗑 Delete</button>
+                        </div>
+                    `;
+                }
+
+                filesList.appendChild(fileItem);
+            });
+        }
+
+        function toggleFolder(folderId, encodedFolderPath) {
+            const contentsDiv = document.getElementById(folderId + '-contents');
+            const toggleBtn = document.getElementById(folderId + '-toggle');
+
+            if (contentsDiv.style.display === 'none') {
+                // Load and show contents
+                contentsDiv.style.display = 'block';
+                toggleBtn.textContent = '▼';
+
+                const folderPath = decodeURIComponent(encodedFolderPath);
+                loadFolderContents(folderPath, contentsDiv);
+            } else {
+                // Hide contents
+                contentsDiv.style.display = 'none';
+                toggleBtn.textContent = '▶';
+            }
+        }
+
+        function loadFolderContents(folderPath, contentsDiv) {
+            fetch(`${API_BASE}/files-in-folder?folderPath=${encodeURIComponent(folderPath)}`)
+                .then(res => res.json())
+                .then(data => {
+                    if (!data.files || data.files.length === 0) {
+                        contentsDiv.innerHTML = '<p style="color: #999; font-size: 12px;">Empty folder</p>';
+                        return;
+                    }
+
+                    let html = '';
+                    data.files.forEach((file, idx) => {
+                        if (file.type === 'folder') {
+                            const nestedFolderId = 'nested-folder-' + Date.now() + '-' + idx;
+                            html += `
+                                <div style="padding: 8px; border-left: 2px solid #ddd; margin-bottom: 8px;">
+                                    <div style="display: flex; align-items: center; gap: 8px; cursor: pointer;" onclick="toggleFolder('${nestedFolderId}', '${encodeURIComponent(file.path)}')">
+                                        <span id="${nestedFolderId}-toggle" style="font-size: 14px;">▶</span>
+                                        <span style="font-weight: bold;">📁 ${file.name}</span>
+                                        <span style="font-size: 11px; color: #999;">(${file.fileCount} items)</span>
+                                    </div>
+                                    <div id="${nestedFolderId}-contents" class="folder-contents" style="display: none; margin-left: 20px; margin-top: 8px;"></div>
+                                </div>
+                            `;
+                        } else {
+                            html += `
+                                <div style="padding: 8px; border-left: 2px solid #ddd; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center;">
+                                    <div>
+                                        <div>📄 ${file.name}</div>
+                                        <div style="font-size: 11px; color: #999;">${file.formattedSize}</div>
+                                    </div>
+                                    <div class="file-actions">
+                                        <button class="btn btn-primary btn-small" onclick="downloadFile('${encodeURIComponent(file.path)}')">⬇</button>
+                                        <button class="btn btn-danger btn-small" onclick="deleteFile('${encodeURIComponent(file.path)}')">🗑</button>
+                                    </div>
+                                </div>
+                            `;
+                        }
+                    });
+                    contentsDiv.innerHTML = html;
+                })
+                .catch(err => {
+                    console.error('Error loading folder contents:', err);
+                    contentsDiv.innerHTML = '<p style="color: red; font-size: 12px;">Error loading folder</p>';
+                });
+        }
+
+        function downloadFile(encodedPath) {
+            const path = decodeURIComponent(encodedPath);
+            window.location.href = `${API_BASE}/download?path=${encodedPath}`;
+            showToast('Download started...', 'info');
+        }
+
+        function downloadFolder(encodedPath) {
+            const path = decodeURIComponent(encodedPath);
+            window.location.href = `${API_BASE}/download-folder?folderPath=${encodedPath}`;
+            showToast('Downloading folder as ZIP (no compression)...', 'info');
+        }
+
+        function deleteFile(encodedPath) {
+            const path = decodeURIComponent(encodedPath);
+            if (!confirm(`Are you sure you want to delete "${path}"?`)) {
+                return;
+            }
+
+            fetch(`${API_BASE}/delete?path=${encodedPath}`, {
+                method: 'DELETE'
+            })
+                .then(res => res.json())
+                .then(data => {
+                    if (data.success) {
+                        showToast('File deleted successfully', 'success');
+                        loadFiles();
+                    } else {
+                        showToast('Failed to delete file: ' + data.message, 'error');
+                    }
+                })
+                .catch(err => {
+                    console.error('Delete error:', err);
+                    showToast('Error deleting file: ' + err.message, 'error');
+                });
+        }
+
+        // ==================== Utility Functions ====================
+
+        function showToast(message, type = 'info') {
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            toast.textContent = message;
+            document.body.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.animation = 'slideUp 0.3s ease reverse';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        // Close modal when clicking outside
+        document.getElementById('testConnectionModal').addEventListener('click', (event) => {
+            if (event.target.id === 'testConnectionModal') {
+                closeTestConnectionModal();
+            }
+        });
+    </script>
+</body>
+</html>
